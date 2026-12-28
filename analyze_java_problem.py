@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parent
 JSONL_PATH = ROOT / "humaneval_java_problems.jsonl"
 
 
-def load_problem(number):
+def load_problem(number: int) -> dict[str, str]:
     task_id = f"Java/{number}"
     with JSONL_PATH.open(encoding="utf-8") as jsonl_file:
         for line in jsonl_file:
@@ -19,7 +19,7 @@ def load_problem(number):
     raise ValueError(f"Could not find {task_id} in {JSONL_PATH}")
 
 
-def create_project(record, number, project_dir):
+def create_project(record: dict[str, str], number: int, project_dir: Path):
     java_dir = project_dir / "src" / "main" / "java"
     test_dir = project_dir / "src" / "test" / "java"
     java_dir.mkdir(parents=True)
@@ -45,14 +45,14 @@ def create_project(record, number, project_dir):
     shutil.copy2(ROOT / "pom.xml", project_dir / "pom.xml")
 
 
-def run_maven(project_dir, *arguments):
+def run_maven(project_dir: Path, *arguments: str):
     command = ["mvn", *arguments]
     if os.name == "nt":
         command = ["cmd.exe", "/c", *command]
     subprocess.run(command, cwd=project_dir, check=True)
 
 
-def copy_reports(project_dir):
+def copy_reports(project_dir: Path):
     target_dir = project_dir / "target"
     jacoco_report = target_dir / "site" / "jacoco"
     pit_report_root = target_dir / "pit-reports"
@@ -64,7 +64,9 @@ def copy_reports(project_dir):
     else:
         pit_reports = list(pit_report_root.glob("*/index.html"))
         if not pit_reports:
-            raise FileNotFoundError(f"PIT HTML report not found under: {pit_report_root}")
+            raise FileNotFoundError(
+                f"PIT HTML report not found under: {pit_report_root}"
+            )
         pit_report = max(pit_reports, key=lambda report: report.stat().st_mtime).parent
 
     summary_dir = project_dir / "summary"
